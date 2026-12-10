@@ -1,0 +1,167 @@
+<div class="flex flex-col gap-2">
+    <div>
+        <h1 class="text-xl font-bold text-slate-900 transition-colors duration-300 dark:text-white">
+            Resumen General
+        </h1>
+        <p class="mt-1 text-xs text-slate-600 transition-colors duration-300 dark:text-slate-400">
+            Estado actual de tus proyectos y tareas asignadas
+        </p>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div
+            class="rounded-xl border border-slate-200/90 bg-white/95 p-5 shadow-sm backdrop-blur-sm transition-colors duration-300 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900/90 dark:shadow-lg dark:hover:border-slate-700"
+        >
+            <p class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Proyectos Activos
+            </p>
+            <div class="mt-2 flex items-baseline justify-between">
+                <span class="text-3xl font-extrabold text-slate-900 dark:text-white">
+                    {{ projectActive() }}
+                </span>
+                <span
+                    class="rounded-full bg-indigo-500/10 px-2 py-0.5 text-xs font-medium text-indigo-700 dark:text-indigo-400"
+                >
+                    En curso
+                </span>
+            </div>
+        </div>
+
+        <div
+            class="rounded-xl border border-slate-200/90 bg-white/95 p-5 shadow-sm backdrop-blur-sm transition-colors duration-300 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900/90 dark:shadow-lg dark:hover:border-slate-700"
+        >
+            <p class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Tareas Pendientes
+            </p>
+            <div class="mt-2 flex items-baseline justify-between">
+                <span class="text-3xl font-extrabold text-slate-900 dark:text-white">
+                    {{ pendingCount() }}
+                </span>
+                <span
+                    class="rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-400"
+                >
+                    {{ highPriorityCount() }} Alta prioridad
+                </span>
+            </div>
+        </div>
+
+        <div
+            class="rounded-xl border border-slate-200/90 bg-white/95 p-5 shadow-sm backdrop-blur-sm transition-colors duration-300 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900/90 dark:shadow-lg dark:hover:border-slate-700"
+        >
+            <p class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                En Progreso
+            </p>
+            <div class="mt-2 flex items-baseline justify-between">
+                <span class="text-3xl font-extrabold text-slate-900 dark:text-white">
+                    {{ inProgressCount() }}
+                </span>
+                <span
+                    class="rounded-full bg-sky-500/10 px-2 py-0.5 text-xs font-medium text-sky-700 dark:text-sky-400"
+                >
+                    Activas
+                </span>
+            </div>
+        </div>
+
+        <div
+            class="rounded-xl border border-slate-200/90 bg-white/95 p-5 shadow-sm backdrop-blur-sm transition-colors duration-300 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900/90 dark:shadow-lg dark:hover:border-slate-700"
+        >
+            <p class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Completadas
+            </p>
+            <div class="mt-2 flex items-baseline justify-between">
+                <span class="text-3xl font-extrabold text-slate-900 dark:text-white">
+                    {{ completeCount() }}
+                </span>
+                <span
+                    class="rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-400"
+                >
+                    Este mes
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div
+            class="flex flex-col rounded-xl border border-slate-200/90 bg-white/95 p-5 shadow-sm backdrop-blur-sm transition-colors duration-300 dark:border-slate-800 dark:bg-slate-900/90 dark:shadow-lg lg:col-span-2"
+        >
+            <div class="mb-4 flex items-center justify-between">
+                <div>
+                    <h2 class="text-sm font-semibold text-slate-900 dark:text-white">
+                        Actividad de Tareas
+                    </h2>
+                    <p class="text-xs text-slate-600 dark:text-slate-400">
+                        Comportamiento por estatus en el rango seleccionado
+                    </p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">
+                        Distribución de tareas por fecha de entrega en el mes actual
+                    </p>
+                </div>
+            </div>
+
+            <div
+                class="relative flex min-h-64 flex-1 items-center justify-center rounded-lg border border-slate-200/80 bg-slate-50/90 p-3 transition-colors duration-300 dark:border-slate-800 dark:bg-slate-950/40"
+            >
+                @if (loading()) {
+                    <p class="text-xs text-slate-500">Cargando gráfico...</p>
+                } @else if (lineChartData().labels?.length) {
+                    <div class="h-64 w-full">
+                        <canvas
+                            baseChart
+                            type="line"
+                            [data]="lineChartData()"
+                            [options]="lineChartOptions()"
+                        ></canvas>
+                    </div>
+                } @else {
+                    <p class="text-xs text-slate-500">Sin actividad registrada en el rango</p>
+                }
+            </div>
+        </div>
+
+        <div
+            class="flex flex-col rounded-xl border border-slate-200/90 bg-white/95 p-5 shadow-sm backdrop-blur-sm transition-colors duration-300 dark:border-slate-800 dark:bg-slate-900/90 dark:shadow-lg"
+        >
+            <div class="mb-4 flex items-center justify-between">
+                <h2 class="text-sm font-semibold text-slate-900 dark:text-white">
+                    Próximas Entregas
+                </h2>
+                <a
+                    href="#"
+                    class="text-xs font-medium text-indigo-600 transition-colors hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300"
+                >
+                    Ver todas
+                </a>
+            </div>
+
+            <div class="space-y-3">
+                @for (task of upcomingTasks(); track task.id) {
+                    <div
+                        class="rounded-lg border border-slate-200/80 bg-slate-50/90 p-3 transition-colors duration-200 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950/60 dark:hover:border-slate-700"
+                    >
+                        <div class="flex items-start justify-between gap-2">
+                            <p class="truncate text-sm font-medium text-slate-900 dark:text-slate-200">
+                                {{ task.title }}
+                            </p>
+                            <span
+                                class="shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium"
+                                [class]="priorityBadgeClass(task.priority)"
+                            >
+                                {{ task.priority }}
+                            </span>
+                        </div>
+                        <div class="mt-2 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
+                            <span class="truncate">{{ task.description || 'Sin descripción' }}</span>
+                            <span class="shrink-0 font-medium text-slate-700 dark:text-slate-300">
+                                {{ task.estimated_delivery | date:'dd MMM' }}
+                            </span>
+                        </div>
+                    </div>
+                } @empty {
+                    <p class="text-xs text-slate-500">No hay próximas entregas pendientes.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

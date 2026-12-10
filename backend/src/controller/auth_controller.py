@@ -2,8 +2,9 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from fastapi.security import OAuth2PasswordRequestForm
 
 from config.dependecies import get_auth_service
+from config.filter import required_authenticated_user
 from config.enviroment import get_env
-from dto.user_dto import RegisterUser, UserResponse
+from dto.user_dto import ChekSesion, RegisterUser, UserResponse
 from service.auth_service import AuthService
 
 from starlette import status
@@ -52,3 +53,7 @@ async def register(request: RegisterUser, service: AuthService = Depends(get_aut
     if not response:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail='User already exists')
     return response
+
+@auth_router.get(path="/me", response_model=ChekSesion, status_code=status.HTTP_200_OK, summary="Current authenticated user")
+async def get_me(current_user: required_authenticated_user):
+    return current_user

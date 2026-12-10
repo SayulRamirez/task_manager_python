@@ -1,4 +1,7 @@
-from sqlalchemy import select
+import calendar
+from datetime import date
+
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from dto.task_dto import CreateTask
@@ -15,9 +18,32 @@ class TaskRepository():
         return self.db.execute(stmt).scalar_one_or_none()
     
     def find_all_by_responsible(self, id_responsible: int):
-        stmt = select(Task).where(Task.id_responsible == id_responsible)
+        stmt = select(Task).where(Task.id_responsible == id_responsible).order_by(Task.estimated_delivery.asc())
         return self.db.execute(stmt).scalars().all()
 
+    def activity(self, user_id: int, month: int, year: int):
+        last_day = calendar.monthrange(year, month)[1]
+        start_at = date(year, month, 1)
+        end_at = date(year, month, last_day)
+
+        delivery_day = Task.estimated_delivery.label("day")
+
+        stmt = (
+            select(
+                delivery_day,
+                Task.status,
+                func.count(Task.id).label("total"),
+            )
+            .where(
+                Task.id_responsible == user_id,
+                Task.estimated_delivery.between(start_at, end_at),
+            )
+            .group_by(delivery_day, Task.status)
+            .order_by(delivery_day.asc())
+        )
+
+        return self.db.execute(stmt).all()
+    
     def create(self, request: CreateTask, responsible: int):
         task = Task(**request.model_dump(exclude={'email'}), id_responsible=responsible)
         self.db.add(task)

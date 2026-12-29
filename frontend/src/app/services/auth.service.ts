@@ -1,6 +1,7 @@
-import { inject, Injectable } from "@angular/core";
+import { computed, inject, Injectable, signal } from "@angular/core";
 import { ApiService } from "./api.service";
 import { HttpHeaders, HttpParams } from "@angular/common/http";
+import { Observable, tap, map, catchError, of, switchMap } from "rxjs";
 
 export interface UserRegister {
     email: string;
@@ -13,7 +14,7 @@ export interface UserRegister {
 
 export interface UserResponse {
     email: string;
-    firtName: string;
+    firstName: string;
     lastName: string;
     maternalSurname: string | undefined;
     phoneNumber: string;
@@ -25,13 +26,24 @@ export interface LoginRequest {
     password: string
 }
 
+export interface CheckSessionResponse {
+  email: string;
+  firstName: string;
+  lastName: string;
+  role: string;
+}
+
 @Injectable({ providedIn: "root" })
 export class AuthService {
     private apiService = inject(ApiService);
+
+    readonly currentUser = signal<CheckSessionResponse | null>(null);
+    readonly isAuthenticated = computed(() => this.currentUser() !== null);
     
-    private authLogin = 'auth/login';
-    private authLogout = 'auth/logout';
-    private authRegister = 'auth/register';
+    private readonly authLogin = 'auth/login';
+    private readonly authLogout = 'auth/logout';
+    private readonly authRegister = 'auth/register';
+    private readonly authMe = 'auth/me';
 
     login(credentials: LoginRequest) {
         const body = new HttpParams()
@@ -42,7 +54,8 @@ export class AuthService {
             'Content-Type': 'application/x-www-form-urlencoded'
         });
 
-        return this.apiService.post(this.authLogin, body.toString(), headers);
+        return this.apiService.post(this.authLogin, body.toString(), headers)
+            .pipe(switchMap(() => this.me()));
     }
 
     logout() {
@@ -53,4 +66,19 @@ export class AuthService {
         return this.apiService.post<UserResponse>(this.authRegister, user);
     }
 
+    me(): Observable<CheckSessionResponse> {
+        return this.apiService
+        .get<CheckSessionResponse>(this.authMe)
+        .pipe(tap((user) => this.currentUser.set(user)));
+    }
+
+    checkSession(): Observable<boolean> {
+        return this.me().pipe(
+            map(() => true),
+            catchError(() => {
+                this.currentUser.set(null);
+                return of(false);
+            })
+        );
+    }
 }

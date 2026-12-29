@@ -1,0 +1,87 @@
+@if (loading()) {
+  <div class="flex h-full animate-pulse flex-col" aria-busy="true">
+    <div class="flex items-center justify-between gap-2">
+      <div class="h-3.5 w-24 rounded bg-slate-200 dark:bg-slate-800"></div>
+    </div>
+
+    <div class="mt-3 flex items-baseline justify-between gap-2">
+      <div class="h-8 w-16 rounded-lg bg-slate-200 dark:bg-slate-800"></div>
+      <div class="h-5 w-20 rounded-full bg-slate-200/80 dark:bg-slate-800/80"></div>
+    </div>
+
+    @if (progress() !== undefined || hint()) {
+      <div class="mt-auto pt-3">
+        @if (progress() !== undefined) {
+          <div class="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-800"></div>
+        }
+        @if (hint()) {
+          <div class="h-3 w-32 rounded bg-slate-200/80 dark:bg-slate-800/80"
+            [class.mt-2]="progress() !== undefined"></div>
+        }
+      </div>
+    }
+  </div>
+} @else {
+  <div class="flex items-start justify-between gap-2">
+    <p class="min-w-0 truncate text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+      {{ titleKpi() }}
+    </p>
+
+    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg empty:hidden"
+      [class]="colorStyles().icon">
+      <ng-content />
+    </div>
+  </div>
+
+  <div class="mt-2 flex flex-wrap items-baseline justify-between gap-2">
+    <div class="flex min-w-0 items-baseline gap-0.5">
+      @if (prefix()) {
+        <span class="text-lg font-semibold text-slate-500 dark:text-slate-400">
+          {{ prefix() }}
+        </span>
+      }
+
+      <span class="truncate text-3xl font-extrabold tabular-nums text-slate-900 dark:text-white">
+        {{ kpi() ?? '—' }}
+      </span>
+
+      @if (suffix()) {
+        <span class="text-lg font-semibold text-slate-500 dark:text-slate-400">
+          {{ suffix() }}
+        </span>
+      }
+    </div>
+
+    @if (summary(); as summaryText) {
+      <span class="shrink-0 rounded-full px-2 py-0.5 text-xs font-medium"
+        [class]="colorStyles().badge">
+        {{ summaryText }}
+      </span>
+    }
+  </div>
+
+  @if (clampedProgress() !== null || hint()) {
+    <div class="mt-auto pt-3">
+      @if (clampedProgress() !== null) {
+        <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-800"
+          role="progressbar"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-valuenow]="clampedProgress()"
+          [attr.aria-label]="titleKpi()">
+          <div class="h-full rounded-full transition-[width] duration-500 ease-out"
+            [class]="colorStyles().bar"
+            [style.width.%]="clampedProgress()"
+          ></div>
+        </div>
+      }
+
+      @if (hint(); as hintText) {
+        <p class="text-xs leading-snug text-slate-500 dark:text-slate-400"
+          [class.mt-2]="clampedProgress() !== null">
+          {{ hintText }}
+        </p>
+      }
+    </div>
+  }
+}

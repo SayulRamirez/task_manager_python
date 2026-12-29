@@ -1,0 +1,13 @@
+<div class="flex h-screen w-full overflow-hidden bg-slate-50 text-slate-900 transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100" >
+  <app-sidebar [isSidebarExpanded]="isSidebarExpanded()" />
+
+  <div class="flex flex-1 flex-col overflow-hidden">
+    <app-tool-bar (touchToggle)="toggleSidebar()" />
+
+    <main class="flex-1 overflow-y-auto p-3 sm:p-4 lg:p-6 custom-scrollbar">
+      <div class="mx-auto max-w-7xl">
+        <router-outlet />
+      </div>
+    </main>
+  </div>
+</div>

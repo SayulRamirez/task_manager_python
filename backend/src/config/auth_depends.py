@@ -13,11 +13,9 @@ oauth = OAuth2PasswordBearer(tokenUrl='/auth/login')
 auth_depends = Annotated[str, Depends(oauth)]
 
 def get_current_user(request: Request, 
-                     token: str = auth_depends, 
                      user_repository: UserRepository = Depends(get_user_repository)):
     
-    if not token:
-        token = request.cookies.get('access_token')
+    token = request.cookies.get('access_token')
     
     if not token:
         raise UnauthorizedUser()

@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService, LoginRequest } from '../../../services/auth.service';
 import { Input } from '../input/input';
 import { MessageResponse } from '../message-response/message-response';
+import { Router } from '@angular/router';
 
 @Component({
   imports: [ReactiveFormsModule, Input, MessageResponse],
@@ -14,6 +15,7 @@ import { MessageResponse } from '../message-response/message-response';
 export class Login {
   private authService = inject(AuthService);
   private formBuilder = inject(FormBuilder);
+  private router = inject(Router);
 
   isLoading = signal(false);
   message = signal({
@@ -48,16 +50,7 @@ export class Login {
     this.authService.login(loginRequest).subscribe({
       next: (response) => {
         this.isLoading.set(false);
-        
-        this.message.set({
-          show: true,
-          isSuccess: true,
-          content: '¡Inicio de sesión exitoso!'
-        });
-        
-        this.formLogin.reset();
-        
-        setTimeout(() => this.clearAlerts(), 2000);
+        this.router.navigate(['home']);
       },
 
       error: (error: HttpErrorResponse) => {

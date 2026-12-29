@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from fastapi import Depends
 
 from sqlalchemy.orm import Session
@@ -7,6 +9,7 @@ from repository.projec_repository import ProjectRepository
 from repository.task_repository import TaskRepository
 from repository.user_repository import UserRepository
 from service.auth_service import AuthService
+from service.dashboard_service import DashboardService
 from service.project_service import ProjectService
 from service.task_service import TaskService
 from service.user_service import UserService
@@ -36,3 +39,9 @@ def get_task_service(task_repository: TaskRepository = Depends(get_task_reposito
                         project_repository: ProjectRepository = Depends(get_project_repository),
                         user_repository: UserRepository = Depends(get_user_repository)) -> TaskService:
     return TaskService(task_repository, project_repository, user_repository)
+
+
+def get_dashboard_service(task_repository: TaskRepository = Depends(get_task_repository),
+                          project_repository: ProjectRepository = Depends(get_project_repository)) -> DashboardService:
+    return DashboardService(task_repository, project_repository)
+dashboard_service = Annotated[DashboardService, Depends(get_dashboard_service)]

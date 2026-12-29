@@ -9,9 +9,10 @@ import {
   UpcomingTask,
 } from '../services/dashboard.service';
 import { finalize } from 'rxjs';
+import { Kpi } from '../shared/dashboard/kpi/kpi';
 
 @Component({
-  imports: [BaseChartDirective, DatePipe],
+  imports: [BaseChartDirective, DatePipe, Kpi],
   selector: 'app-home',
   styleUrl: './home.css',
   templateUrl: './home.html',

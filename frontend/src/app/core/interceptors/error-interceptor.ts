@@ -10,7 +10,6 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req).pipe(
     catchError((err: HttpErrorResponse) => {
-      // Ignora cualquier petición hacia auth/ (login, register, me, logout)
       const isAuthRequest = /(^|\/)auth\//.test(req.url);
       const isSilent = req.context.get(SILENT_ERROR);
 
@@ -18,7 +17,6 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         toast.error(extractErrorMessage(err));
       }
 
-      // Sigue relanzando el error para que tus formularios de login/registro lo muestren en su div
       return throwError(() => err);
     })
   );
@@ -29,7 +27,6 @@ function extractErrorMessage(err: HttpErrorResponse): string {
     return 'No se pudo conectar con el servidor. Verifica tu conexión.';
   }
 
-  // Soporta respuestas tipo FastAPI ({ detail: "..." }) o REST estándar ({ message: "..." })
   const backendMsg = err.error?.detail ?? err.error?.message;
   if (typeof backendMsg === 'string' && backendMsg.trim()) {
     return backendMsg;

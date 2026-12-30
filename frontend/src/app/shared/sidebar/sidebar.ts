@@ -51,6 +51,11 @@ export class Sidebar {
       route: '/home',
     },
     {
+      label: 'Proyectos',
+      icon: LucideFolderKanban,
+      route: '/projects',
+    },
+    {
       label: 'Mis Tareas',
       icon: LucideSquareCheck,
       children: [
@@ -58,11 +63,6 @@ export class Sidebar {
         { label: 'En progreso' },
         { label: 'Completadas' },
       ],
-    },
-    {
-      label: 'Proyectos',
-      icon: LucideFolderKanban,
-      route: '/proyects',
     },
     // Ejemplo listo para activar cuando protejas módulos por rol:
     // {

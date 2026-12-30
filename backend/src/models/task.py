@@ -1,11 +1,12 @@
 from datetime import date
 import enum
 
-from sqlalchemy import ForeignKey, String
+from sqlalchemy import DateTime, ForeignKey, String
 from sqlalchemy.orm import Mapped, relationship, mapped_column
 
 from config.db.base import Base
 from models.project import Status
+from utils.dates import now_mx
 
 class Priority(str, enum.Enum):
     LOW = 'Baja'
@@ -20,7 +21,7 @@ class Task(Base):
     status: Mapped[Status] = mapped_column(default=Status.PENDING)
     estimated_delivery: Mapped[date]
     priority: Mapped[Priority] = mapped_column(default=Priority.MEDIUM)
-    create_date: Mapped[date] = mapped_column(default=date.today)
+    create_date: Mapped[date] = mapped_column(DateTime(timezone=True), default=now_mx)
 
     id_responsible: Mapped[int] = mapped_column(ForeignKey('users.id'))
     responsible: Mapped['User'] = relationship(back_populates='tasks_owners')

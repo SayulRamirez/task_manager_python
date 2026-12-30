@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
@@ -32,4 +32,4 @@ class CreateTask(TaskBase):
 class TaskResponse(TaskBase):
     id: int = Field(gt=0, examples=[15])
     status: Status = Field(examples=['En progreso'])
-    create_date: date = Field(alias='createDate', examples=['2026-08-15'])
+    create_date: datetime = Field(alias='createDate', examples=['2026-08-15 00:00:00'])

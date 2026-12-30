@@ -1,0 +1,369 @@
+<div class="flex flex-col gap-4">
+  <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+    <app-kpi
+      titleKpi="Total de Proyectos"
+      [kpi]="totalCount()"
+      [summary]="overdueCount() > 0 ? overdueCount() + ' vencidos' : 'Al día'"
+      [color]="overdueCount() > 0 ? 'rose' : 'indigo'"
+      [loading]="loading()"
+    />
+
+    <app-kpi
+      titleKpi="Pendientes"
+      [kpi]="pendingCount()"
+      summary="Por iniciar"
+      color="amber"
+      [loading]="loading()"
+    />
+
+    <app-kpi
+      titleKpi="En Progreso"
+      [kpi]="inProgressCount()"
+      summary="Activos"
+      color="sky"
+      [loading]="loading()"
+    />
+
+    <app-kpi
+      titleKpi="Completados"
+      [kpi]="completeCount()"
+      [summary]="completionRate() + '% del total'"
+      color="emerald"
+      [progress]="completionRate()"
+      [loading]="loading()"
+    />
+  </div>
+
+  <div class="flex flex-col gap-3 rounded-xl border border-slate-200/90 bg-white/95 p-4 shadow-sm backdrop-blur-sm transition-colors duration-300 dark:border-slate-800 dark:bg-slate-900/90 dark:shadow-lg">
+    <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div class="relative flex-1 md:max-w-sm">
+        <svg
+          lucideSearch
+          strokeWidth="2"
+          class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400"
+        ></svg>
+        <input
+          type="text"
+          [value]="searchTerm()"
+          (input)="onSearch($event)"
+          placeholder="Buscar por título o descripción..."
+          class="w-full rounded-lg border border-slate-200/90 bg-slate-50/90 py-2 pr-3 pl-9 text-xs text-slate-900 placeholder-slate-400 outline-none transition-colors focus:border-indigo-500 focus:border-indigo-500 focus:bg-white dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500 dark:focus:border-indigo-400 dark:focus:bg-slate-950"
+        />
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <select
+          (change)="onSortChange($event)"
+          [value]="sortBy()"
+          aria-label="Ordenar proyectos"
+          class="rounded-lg border border-slate-200/90 bg-slate-50/90 px-3 py-2 text-xs text-slate-700 outline-none transition-colors focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-200 dark:focus:border-indigo-400">
+          <option class="dark:bg-slate-900" value="recent">Más recientes</option>
+          <option class="dark:bg-slate-900" value="delivery">Entrega más próxima</option>
+          <option class="dark:bg-slate-900" value="title">Nombre (A-Z)</option>
+        </select>
+
+        <div
+          role="group"
+          aria-label="Modo de vista"
+          class="relative inline-grid grid-cols-2 rounded-lg border border-slate-200/90 bg-slate-50/90 p-0.5 dark:border-slate-700 dark:bg-slate-950/60">
+          <span
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-md bg-white shadow-sm transition-transform duration-200 ease-out motion-reduce:transition-none dark:bg-slate-800"
+            [class.translate-x-0]="viewMode() === 'cards'"
+            [class.translate-x-full]="viewMode() === 'table'"
+          ></span>
+
+          <button
+            type="button"
+            (click)="viewMode.set('cards')"
+            [attr.aria-pressed]="viewMode() === 'cards'"
+            aria-label="Vista en tarjetas"
+            class="group relative z-10 flex h-7 w-8 cursor-pointer items-center justify-center rounded-md transition-colors duration-200 hover:z-20 focus-visible:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60"
+            [class]="
+              viewMode() === 'cards'
+                ? 'text-slate-900 dark:text-white'
+                : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'
+            ">
+            <svg lucideLayoutGrid
+              class="h-4 w-4"
+              strokeWidth="1.8"
+            ></svg>
+            <span aria-hidden="true"
+              class="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-md bg-slate-900 px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow-md transition-all duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 dark:bg-slate-700">
+              Tarjetas
+            </span>
+          </button>
+
+          <button
+            type="button"
+            (click)="viewMode.set('table')"
+            [attr.aria-pressed]="viewMode() === 'table'"
+            aria-label="Vista en tabla"
+            class="group relative z-10 flex h-7 w-8 cursor-pointer items-center justify-center rounded-md transition-colors duration-200 hover:z-20 focus-visible:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60"
+            [class]="
+              viewMode() === 'table'
+                ? 'text-slate-900 dark:text-white'
+                : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'
+            ">
+            <svg lucideTable2
+              class="h-4 w-4"
+              strokeWidth="1.8"
+            ></svg>
+            <span aria-hidden="true" class="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-md bg-slate-900 px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow-md transition-all duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 dark:bg-slate-700">
+              Tabla
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" (click)="setStatusFilter('ALL')" [class]="filterPillClass('ALL')">
+          Todos ({{ totalCount() }})
+        </button>
+        @for (status of statuses; track status) {
+          <button type="button" (click)="setStatusFilter(status)" [class]="filterPillClass(status)">
+            {{ status }}
+          </button>
+        }
+      </div>
+
+      @if (hasActiveFilters()) {
+        <button type="button"
+          (click)="clearFilters()"
+          class="text-xs font-medium text-indigo-600 transition-colors hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300">
+          Limpiar filtros
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      @for (item of [1, 2, 3]; track item) {
+        <div class="flex h-44 animate-pulse flex-col rounded-xl border border-slate-200/90 bg-white/95 p-5 dark:border-slate-800 dark:bg-slate-900/90">
+          <div class="flex items-start justify-between gap-3">
+            <div class="h-4 w-40 rounded bg-slate-200 dark:bg-slate-800"></div>
+            <div class="h-6 w-24 rounded-full bg-slate-200 dark:bg-slate-800"></div>
+          </div>
+          <div class="mt-3 h-3 w-full rounded bg-slate-200/80 dark:bg-slate-800/80"></div>
+          <div class="mt-2 h-3 w-2/3 rounded bg-slate-200/80 dark:bg-slate-800/80"></div>
+          <div class="mt-auto flex items-center justify-between pt-4">
+            <div class="h-3 w-24 rounded bg-slate-200 dark:bg-slate-800"></div>
+            <div class="h-6 w-20 rounded bg-slate-200 dark:bg-slate-800"></div>
+          </div>
+        </div>
+      }
+    </div>
+  } @else if (filteredProjects().length === 0) {
+    <div class="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white/70 px-6 py-12 text-center dark:border-slate-700 dark:bg-slate-900/50">
+      <p class="text-sm font-semibold text-slate-900 dark:text-white">
+        {{ 
+          hasActiveFilters()
+          ? 'No hay proyectos que coincidan con tu búsqueda'
+          : 'Aún no tienes proyectos creados'
+        }}
+      </p>
+      <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+        {{
+          hasActiveFilters()
+          ? 'Prueba ajustando los filtros o el texto buscado.'
+          : 'Crea tu primer proyecto para comenzar a asignar tareas.'
+        }}
+      </p>
+      @if (hasActiveFilters()) {
+        <button type="button"
+          (click)="clearFilters()"
+          class="mt-4 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+          Ver todos los proyectos
+        </button>
+      } @else {
+        <a routerLink="/projects/new"
+          class="mt-4 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-indigo-500 dark:bg-indigo-500 dark:hover:bg-indigo-400">
+          Crear primer proyecto
+        </a>
+      }
+    </div>
+  } @else if (viewMode() === 'cards') {
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      @for (project of filteredProjects(); track project.id) {
+        <article class="flex h-full flex-col rounded-xl border border-slate-200/90 bg-white/95 p-5 shadow-sm backdrop-blur-sm transition-colors duration-300 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900/90 dark:shadow-lg dark:hover:border-slate-700">
+          <div class="flex items-start justify-between gap-2">
+            <a [routerLink]="['/projects', project.id]"
+              class="min-w-0 truncate text-sm font-semibold text-slate-900 transition-colors hover:text-indigo-600 dark:text-white dark:hover:text-indigo-400">
+              {{ project.title }}
+            </a>
+
+            <select
+              [value]="project.status"
+              [disabled]="updatingStatusId() === project.id"
+              (change)="onStatusChange(project, $event)"
+              [attr.aria-label]="'Cambiar estado de ' + project.title"
+              class="shrink-0 cursor-pointer rounded-full border px-2 py-0.5 text-[11px] font-medium outline-none disabled:opacity-60"
+              [class]="statusStyles[project.status]">
+              @for (status of statuses; track status) {
+                <option class="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100"
+                  [value]="status">
+                  {{ status }}
+                </option>
+              }
+            </select>
+          </div>
+
+          <p class="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+            {{ project.description }}
+          </p>
+
+          @if (project.totalTasks > 0) {
+            <div class="mt-4">
+              <div class="mb-1 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                <span>Progreso de tareas</span>
+                <span class="font-medium tabular-nums text-slate-700 dark:text-slate-300">
+                  {{ project.completedTasks }}/{{ project.totalTasks }} ({{ taskPercent(project) }}%)
+                </span>
+              </div>
+              <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-800">
+                <div class="h-full rounded-full bg-indigo-600 transition-[width] duration-500 dark:bg-indigo-400"
+                  [style.width.%]="taskPercent(project)"
+                ></div>
+              </div>
+            </div>
+          }
+
+          <div class="flex items-center justify-between gap-2 border-t border-slate-100 pt-3 mt-4 dark:border-slate-800/80">
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <span class="text-slate-500 dark:text-slate-400">Entrega:</span>
+              <span
+                class="font-medium tabular-nums"
+                [class]="
+                  isOverdue(project)
+                    ? 'text-rose-600 dark:text-rose-400'
+                    : 'text-slate-700 dark:text-slate-300'
+                ">
+                {{ project.estimatedCompletion | date: 'dd MMM yyyy' : 'UTC' }}
+              </span>
+              @if (isOverdue(project)) {
+                <span class="rounded-md bg-rose-500/10 px-1.5 py-0.5 text-[10px] font-medium text-rose-700 dark:bg-rose-500/15 dark:text-rose-400">
+                  Vencido
+                </span>
+              }
+            </div>
+
+            <div class="flex shrink-0 items-center gap-1">
+              <a [routerLink]="['/projects', project.id]"
+                class="rounded-md px-2 py-1 text-xs font-medium text-indigo-600 transition-colors hover:bg-indigo-500/10 dark:text-indigo-400">
+                Ver
+              </a>
+              <a [routerLink]="['/projects', project.id, 'edit']"
+                class="rounded-md px-2 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white">
+                Editar
+              </a>
+              <button type="button"
+                (click)="projectToDelete.set(project)"
+                class="rounded-md px-2 py-1 text-xs font-medium text-rose-600 transition-colors hover:bg-rose-500/10 dark:text-rose-400">
+                Eliminar
+              </button>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  } @else {
+    <div class="overflow-hidden rounded-xl border border-slate-200/90 bg-white/95 shadow-sm backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/90 dark:shadow-lg">
+      <div class="custom-scrollbar overflow-x-auto">
+        <table class="w-full min-w-170 text-left text-xs">
+          <thead class="border-b border-slate-200/80 bg-slate-50/90 text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">
+            <tr>
+              <th class="px-4 py-3">Proyecto</th>
+              <th class="px-4 py-3">Estado</th>
+              <th class="px-4 py-3">Entrega estimada</th>
+              <th class="px-4 py-3">Creado</th>
+              <th class="px-4 py-3 text-right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
+            @for (project of filteredProjects(); track project.id) {
+              <tr class="transition-colors hover:bg-gray-200 dark:hover:bg-slate-800/40">
+                <td class="max-w-xs px-4 py-3">
+                  <a [routerLink]="['/projects', project.id]"
+                    class="block truncate font-semibold text-slate-900 hover:text-indigo-600 dark:text-white dark:hover:text-indigo-400">
+                    {{ project.title }}
+                  </a>
+                  <p class="truncate text-slate-500 dark:text-slate-400">
+                    {{ project.description }}
+                  </p>
+                </td>
+                <td class="px-4 py-3">
+                  <select
+                    [value]="project.status"
+                    [disabled]="updatingStatusId() === project.id"
+                    (change)="onStatusChange(project, $event)"
+                    class="cursor-pointer rounded-full border px-2 py-0.5 text-[11px] font-medium outline-none disabled:opacity-60"
+                    [class]="statusStyles[project.status]">
+                    @for (status of statuses; track status) {
+                      <option class="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100"
+                        [value]="status">
+                        {{ status }}
+                      </option>
+                    }
+                  </select>
+                </td>
+                <td class="px-4 py-3 tabular-nums">
+                  <span
+                    [class]="
+                      isOverdue(project)
+                        ? 'font-medium text-rose-600 dark:text-rose-400'
+                        : 'text-slate-700 dark:text-slate-300'
+                    ">
+                    {{ project.estimatedCompletion | date: 'dd MMM yyyy' : 'UTC' }}
+                  </span>
+                  @if (isOverdue(project)) {
+                    <span class="ml-1.5 rounded bg-rose-500/10 px-1.5 py-0.5 text-[10px] font-medium text-rose-700 dark:text-rose-400">
+                      Vencido
+                    </span>
+                  }
+                </td>
+                <td class="px-4 py-3 tabular-nums text-slate-500 dark:text-slate-400">
+                  {{ project.createdAt | date: 'dd MMM yyyy, HH:mm' }}
+                </td>
+                <td class="px-4 py-3 text-right">
+                  <div class="inline-flex items-center gap-2">
+                    <a [routerLink]="['/projects', project.id]"
+                      class="font-medium text-indigo-600 hover:underline dark:text-indigo-400">
+                      Ver
+                    </a>
+                    <a [routerLink]="['/projects', project.id, 'edit']"
+                      class="font-medium text-slate-600 hover:underline dark:text-slate-300">
+                      Editar
+                    </a>
+                    <button type="button"
+                      (click)="projectToDelete.set(project)"
+                      class="font-medium text-rose-600 hover:underline dark:text-rose-400">
+                      Eliminar
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>
+
+@if (projectToDelete(); as target) {
+  <app-confirm-modal
+    title="Eliminar proyecto"
+    [message]="
+      '¿Seguro que deseas eliminar &quot;' +
+      target.title +
+      '&quot;? También se eliminarán todas las tareas asociadas.'
+    "
+    confirmLabel="Sí, eliminar"
+    [loading]="deleting()"
+    (confirmed)="confirmDelete()"
+    (cancelled)="projectToDelete.set(null)"
+  />
+}

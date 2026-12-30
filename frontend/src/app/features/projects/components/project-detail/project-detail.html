@@ -1,0 +1,111 @@
+<div class="flex flex-col gap-4">
+  <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+    <a routerLink="/projects" class="font-medium text-indigo-600 hover:underline dark:text-indigo-400">
+      Proyectos
+    </a>
+    <span>/</span>
+    <span class="truncate text-slate-700 dark:text-slate-300">{{ project()?.title ?? 'Detalle' }}</span>
+  </div>
+
+  @if (loading()) {
+    <div class="h-44 animate-pulse rounded-xl border border-slate-200/90 bg-white/95 p-5 dark:border-slate-800 dark:bg-slate-900/90"></div>
+  } @else if (project(); as p) {
+    <div class="rounded-xl border border-slate-200/90 bg-white/95 p-5 shadow-sm backdrop-blur-sm transition-colors duration-300 dark:border-slate-800 dark:bg-slate-900/90 dark:shadow-lg">
+      <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">{{ p.title }}</h2>
+            <select
+              [value]="p.status"
+              [disabled]="updatingStatus()"
+              (change)="onStatusChange($event)"
+              class="cursor-pointer rounded-full border px-2.5 py-0.5 text-xs font-medium outline-none disabled:opacity-60"
+              [class]="statusStyles[p.status]">
+              @for (status of statuses; track status) {
+                <option class="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100" [value]="status">
+                  {{ status }}
+                </option>
+              }
+            </select>
+          </div>
+          <p class="mt-2 max-w-3xl text-sm text-slate-600 dark:text-slate-400">{{ p.description }}</p>
+        </div>
+
+        <div class="flex shrink-0 items-center gap-2">
+          <a [routerLink]="['/projects', p.id, 'edit']"
+            class="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
+            Editar
+          </a>
+          <button type="button"
+            (click)="showDeleteModal.set(true)"
+            class="rounded-lg bg-rose-600 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-rose-500">
+            Eliminar
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-5 grid grid-cols-1 gap-3 border-t border-slate-100 pt-4 text-xs sm:grid-cols-2 dark:border-slate-800/80">
+        <div>
+          <span class="text-slate-500 dark:text-slate-400">Fecha de creación:</span>
+          <span class="ml-1.5 font-medium tabular-nums text-slate-800 dark:text-slate-200">
+            {{ p.createdAt | date: 'dd MMM yyyy, HH:mm' }}
+          </span>
+        </div>
+        <div>
+          <span class="text-slate-500 dark:text-slate-400">Entrega estimada:</span>
+          <span class="ml-1.5 font-medium tabular-nums"
+            [class]="isOverdue(p) ? 'text-rose-600 dark:text-rose-400' : 'text-slate-800 dark:text-slate-200'">
+            {{ p.estimatedCompletion | date: 'dd MMM yyyy' : 'UTC' }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <app-kpi
+        titleKpi="Progreso"
+        [kpi]="taskProgress()"
+        suffix="%"
+        [progress]="taskProgress()"
+        [hint]="p.completedTasks + ' de ' + p.totalTasks + ' tareas completadas'"
+        color="indigo"
+      />
+
+      <app-kpi
+        titleKpi="Tareas Totales"
+        [kpi]="p.totalTasks"
+        summary="Asignadas"
+        color="slate"
+      />
+
+      <app-kpi
+        titleKpi="Plazo"
+        [kpi]="daysInfo().value"
+        [summary]="daysInfo().label"
+        [color]="daysInfo().color"
+      />
+    </div>
+
+    <div class="rounded-xl border border-slate-200/90 bg-white/95 p-5 shadow-sm backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/90 dark:shadow-lg">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Tareas del proyecto</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Próximamente podrás gestionar y filtrar las tareas vinculadas aquí.
+          </p>
+        </div>
+      </div>
+    </div>
+  }
+</div>
+
+@if (showDeleteModal() && project(); as p) {
+  <app-confirm-modal
+    title="Eliminar proyecto"
+    [message]="'¿Seguro que deseas eliminar &quot;' + p.title + '&quot;? También se eliminarán todas las tareas asociadas.'"
+    confirmLabel="Sí, eliminar"
+    [loading]="deleting()"
+    (confirmed)="confirmDelete()"
+    (cancelled)="showDeleteModal.set(false)"
+  />
+}

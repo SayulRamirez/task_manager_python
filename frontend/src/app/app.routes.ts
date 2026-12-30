@@ -25,6 +25,10 @@ export const routes: Routes = [
                 redirectTo: 'home',
                 pathMatch: 'full',
             },
+            {
+                path: 'projects',
+                loadChildren: () => import('./features/projects/projects.routes').then((m) => m.PROJECTS_ROUTES),
+            },
         ],
     },
     {

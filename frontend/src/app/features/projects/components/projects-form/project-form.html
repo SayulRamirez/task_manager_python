@@ -1,0 +1,96 @@
+<div class="mx-auto w-full max-w-2xl">
+  <div class="rounded-xl border border-slate-200/90 bg-white/95 p-6 shadow-sm backdrop-blur-sm transition-colors duration-300 dark:border-slate-800 dark:bg-slate-900/90 dark:shadow-lg">
+    <div class="mb-5">
+      <h2 class="text-base font-semibold text-slate-900 dark:text-white">
+        {{ isEditMode() ? 'Editar proyecto' : 'Nuevo proyecto' }}
+      </h2>
+      <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+        {{ isEditMode() ? 'Actualiza los datos principales del proyecto.' : 'Define el objetivo y la fecha estimada de entrega.' }}
+      </p>
+    </div>
+
+    @if (loading()) {
+      <div class="space-y-4 animate-pulse">
+        <div class="h-10 rounded-lg bg-slate-200 dark:bg-slate-800"></div>
+        <div class="h-24 rounded-lg bg-slate-200 dark:bg-slate-800"></div>
+        <div class="h-10 w-48 rounded-lg bg-slate-200 dark:bg-slate-800"></div>
+      </div>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-4">
+        <div>
+          <div class="flex items-center justify-between">
+            <label appLabel for="project-title">
+              Título
+            </label>
+            <span class="text-[11px] tabular-nums text-slate-400">
+              {{ form.controls.title.value.length }}/60
+            </span>
+          </div>
+          <input appInput
+            id="project-title"
+            type="text"
+            formControlName="title"
+            maxlength="60"
+            placeholder="Ej. Rediseño Portal Web"
+          />
+          @if (form.controls.title.touched && form.controls.title.invalid) {
+            <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">
+              El título debe tener entre 3 y 60 caracteres.
+            </p>
+          }
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between">
+            <label appLabel for="project-description">Descripción</label>
+            <span class="text-[11px] tabular-nums text-slate-400">
+              {{ form.controls.description.value.length }}/300
+            </span>
+          </div>
+          <textarea appTextArea
+            id="project-description"
+            rows="4"
+            formControlName="description"
+            maxlength="300"
+            placeholder="Describe brevemente el alcance y entregables del proyecto..."
+          ></textarea>
+          @if (form.controls.description.touched && form.controls.description.invalid) {
+            <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">
+              La descripción debe tener entre 3 y 300 caracteres.
+            </p>
+          }
+        </div>
+
+        <div class="max-w-xs">
+          <label appLabel for="project-date">Fecha estimada de entrega</label>
+          <input appInput
+            id="project-date"
+            type="date"
+            formControlName="estimatedCompletion"
+            [attr.min]="isEditMode() ? null : today"/>
+          @if (form.controls.estimatedCompletion.touched && form.controls.estimatedCompletion.hasError('required')) {
+            <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">
+              Selecciona una fecha estimada.
+            </p>
+          } @else if (form.controls.estimatedCompletion.touched && form.controls.estimatedCompletion.hasError('pastDate')) {
+            <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">
+              La fecha estimada no puede estar en el pasado.
+            </p>
+          }
+        </div>
+
+        <div class="flex items-center justify-end gap-2 border-t border-slate-100 pt-4 dark:border-slate-800/80">
+          <a [routerLink]="backLink"
+            class="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
+            Cancelar
+          </a>
+          <button type="submit"
+            [disabled]="saving()"
+            class="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-indigo-500 disabled:opacity-50 dark:bg-indigo-500 dark:hover:bg-indigo-400">
+            {{ saving() ? 'Guardando...' : (isEditMode() ? 'Guardar cambios' : 'Crear proyecto') }}
+          </button>
+        </div>
+      </form>
+    }
+  </div>
+</div>
